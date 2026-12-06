@@ -21,6 +21,7 @@
     "@reown/appkit-adapter-wagmi": "2.0.0",
     "@wagmi/connectors": "8.2.4",
     "@wagmi/core": "3.6.9",
+    "filecoin-encryption-envelope": "^0.1.2",
     "viem": "2.58.6",
     "wagmi": "3.7.11"
   },
