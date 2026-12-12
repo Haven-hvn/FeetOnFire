@@ -254,7 +254,7 @@ function libraryScreen(): Screen {
     detail.replaceChildren(
       bannerUrl ? h('img', { class: 'banner', src: bannerUrl, alt: '' }) : h('div', { class: 'banner banner-none', 'aria-hidden': 'true' }, song.title),
       h('h2', {}, song.title, song.subtitle ? h('span', { class: 'song-sub' }, ` ${song.subtitle}`) : null),
-      h('p', { class: 'sub' }, [song.artist, bpm, song.music ? null : 'no music file'].filter(Boolean).join(' · ')),
+      h('p', { class: 'sub' }, [song.artist, bpm, song.music ? null : 'no music'].filter(Boolean).join(' · ')),
       h(
         'div',
         { class: 'charts', role: 'radiogroup', 'aria-label': 'Difficulty' },
