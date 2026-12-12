@@ -112,7 +112,7 @@ function titleScreen(): Screen {
     void app.audio().then(() => app.sfx('confirm'));
     app.home();
   };
-  const root = h('div', { class: 'screen title', onclick: go }, h('div', { class: 'logo' }, 'FeetOnFire'), h('p', { class: 'tagline' }, 'Plays StepMania songs in your browser'), h('p', { class: 'press' }, 'Press Enter'));
+  const root = h('div', { class: 'screen title', onclick: go }, h('div', { class: 'logo' }, 'Dance Game'), h('p', { class: 'tagline' }, 'Arrow-key dance game'), h('p', { class: 'press' }, 'Press Enter or click'));
   return {
     root,
     onKey(e) {
