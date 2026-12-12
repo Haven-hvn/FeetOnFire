@@ -210,6 +210,7 @@ function libraryScreen(): Screen {
             class: `song${song.id === selectedId ? ' selected' : ''}`,
             role: 'option',
             'aria-selected': song.id === selectedId,
+            'aria-label': `${song.title} by ${song.artist} (${levels.map((c) => `${c.difficulty} ${c.meter}`).join(', ')})`,
             'data-id': song.id,
             onclick: () => select(song.id),
             ondblclick: () => void start(),
