@@ -266,6 +266,7 @@ function libraryScreen(): Screen {
               class: `chart d-${c.difficulty.toLowerCase()}${c.key === selectedChartKey ? ' selected' : ''}`,
               role: 'radio',
               'aria-checked': c.key === selectedChartKey,
+              'aria-label': `${c.difficulty}, level ${c.meter}${best ? `, ${best.failed ? 'failed' : `best ${best.grade} ${best.percent.toFixed(2)}%`}` : ', not played'}`,
               onclick: () => {
                 selectedChartKey = c.key;
                 void renderDetail();
