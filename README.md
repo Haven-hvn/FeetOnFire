@@ -1,4 +1,4 @@
-# FeetOnFire (StepMania-compatible browser game)
+# Dance Game (StepMania-compatible browser game)
 
 TypeScript rewrite; StepMania 5.1 (`stepmania-5_1-new/`) is the behaviour reference only.
 Decisions: `docs/OPTIONS.md`. Plan and v1 scope: `docs/PLAN.md`. Latency model and targets: `docs/LATENCY.md`.
