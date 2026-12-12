@@ -76,7 +76,7 @@ export async function importPicked(files: { path: string; file: File }[]): Promi
     sayImport(parts.join('. ') || 'Nothing was imported.');
     afterImport?.(result.added[0]?.id ?? null);
   } catch (error) {
-    sayImport(`Import failed: ${error instanceof Error ? error.message : String(error)}`);
+    sayImport('Import failed. The file may be damaged or in an unsupported format.');
   }
 }
 
