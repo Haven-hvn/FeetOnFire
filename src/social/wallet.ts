@@ -163,7 +163,7 @@ export async function walletSigner(config: SocialConfig): Promise<SocialSigner |
             method: 'eth_signTypedData_v4',
             params: [address, payload],
           });
-          if (typeof sig !== 'string') throw new Error('Haven OS bridge returned an invalid signature');
+          if (typeof sig !== 'string') throw new Error('The desktop bridge returned an invalid signature');
           return sig;
         } finally {
           if (needSwitch && previous && previous.toLowerCase() !== wantChainHex.toLowerCase()) {

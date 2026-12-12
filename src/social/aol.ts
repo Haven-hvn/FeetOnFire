@@ -159,7 +159,7 @@ export async function unlockPack(pack: DancePack, signer: SocialSigner, config: 
   const bridge = getHavenOsBridge();
   if (bridge?.connectedToHost) {
     try {
-      onProgress?.('Unlocking via Haven OS keyring…');
+      onProgress?.('Unlocking with your saved key…');
       const res = await bridge.unlockGate({
         chainVariant: parsed.gate.chain,
         tokenAddress: parsed.gate.tokenAddress,
