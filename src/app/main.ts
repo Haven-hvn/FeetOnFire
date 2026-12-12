@@ -358,7 +358,7 @@ function libraryScreen(): Screen {
     'div',
     { class: 'screen library' },
     backdrop,
-    h('header', { class: 'bar' }, h('span', { class: 'wordmark' }, 'FeetOnFire'), search, h('span', { class: 'spacer' }), importButtons, h('button', { onclick: () => app.show(settingsScreen(app)) }, 'Settings')),
+    h('header', { class: 'bar' }, h('span', { class: 'wordmark' }, 'Dance Game'), search, h('span', { class: 'spacer' }), importButtons, h('button', { onclick: () => app.show(settingsScreen(app)) }, 'Settings')),
     status,
     empty,
     body,
