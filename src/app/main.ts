@@ -66,6 +66,8 @@ const app: App = {
     current?.close?.();
     current = screen;
     host.replaceChildren(screen.root);
+    // Land keyboard focus on the screen's main action instead of losing it to <body>.
+    screen.root.querySelector<HTMLButtonElement>('button.primary:not(:disabled)')?.focus();
   },
   home() {
     app.show(libraryScreen());

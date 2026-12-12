@@ -100,8 +100,10 @@ export async function playScreen(app: App, song: SongRecord, chart: ChartRecord)
   let leaving = false;
 
   const fail = (text: string): void => {
-    message.replaceChildren(h('div', { class: 'overlay-box' }, h('p', {}, text), h('button', { class: 'primary', onclick: () => app.home() }, 'Back')));
+    const back = h('button', { class: 'primary', onclick: () => app.home() }, 'Back');
+    message.replaceChildren(h('div', { class: 'overlay-box' }, h('p', {}, text), back));
     message.hidden = false;
+    back.focus();
   };
 
   const end = async (finished: boolean): Promise<void> => {
