@@ -1404,3 +1404,9 @@ input[type='range'] {
 .notice.error {
   color: var(--warn);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  #app::before, .screen, .press, .pad-panel::before, .overlay-box, .loading, .facts > div {
+    animation: none !important;
+  }
+}
