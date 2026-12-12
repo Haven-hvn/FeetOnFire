@@ -77,7 +77,7 @@ export function createSocialCatalog(onUpdate: Listener, config: SocialConfig = s
   async function download(id: string, onImported?: (added: number, replaced: number, problems: string[]) => void): Promise<void> {
     const pack = packById(id);
     if (!pack) return;
-    if (pack.access !== 'sample' && pack.access !== 'open') throw new Error('pack is locked');
+    if (pack.access !== 'sample' && pack.access !== 'open') throw new Error('this pack is locked');
     updatePack(id, { importState: 'downloading', progress: 'Preparing…' });
     try {
       const [{ fetchPackBytes }, { decryptPackBytes, hasUnlocked, restorePackFromOsBridge, unlockPack }, { walletSigner }] = await Promise.all([import('./media.ts'), import('./aol.ts'), import('./wallet.ts')]);
@@ -88,7 +88,7 @@ export function createSocialCatalog(onUpdate: Listener, config: SocialConfig = s
         updatePack(id, { progress: 'Unlocking…' });
         if (!hasUnlocked(pack) && !(await restorePackFromOsBridge(pack))) {
           const signer = await walletSigner(config);
-          if (!signer) throw new Error('connect a wallet to unlock this pack');
+          if (!signer) throw new Error('connect your wallet to unlock this pack');
           await unlockPack(pack, signer, config, (message) => updatePack(id, { progress: message ?? 'Unlocking…' }));
         }
         updatePack(id, { importState: 'importing', progress: 'Decrypting…' });

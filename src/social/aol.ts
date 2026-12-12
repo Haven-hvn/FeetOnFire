@@ -137,20 +137,20 @@ async function v3Actor(config: SocialConfig) {
 }
 
 function gateErrorMessage(err: unknown): string {
-  if (typeof err !== 'object' || err === null) return 'canister rejected the unlock';
-  if ('InsufficientBalance' in err) return 'this wallet does not hold the gate token at this epoch';
-  if ('InvalidEpoch' in err) return 'epoch not open for unlock yet';
-  if ('NonceAlreadyUsed' in err) return 'nonce collision';
-  if ('InvalidSignature' in err) return 'invalid signature';
-  if ('EvmRpcError' in err) return 'gate RPC error';
-  if ('VetKDError' in err) return 'key error';
-  return 'canister rejected the unlock';
+  if (typeof err !== 'object' || err === null) return 'the unlock service said no — try again';
+  if ('InsufficientBalance' in err) return 'this wallet does not hold the token this pack needs';
+  if ('InvalidEpoch' in err) return 'this pack cannot be unlocked yet';
+  if ('NonceAlreadyUsed' in err) return 'that signature was already used — try again';
+  if ('InvalidSignature' in err) return 'the signature did not check out';
+  if ('EvmRpcError' in err) return 'could not reach the token network';
+  if ('VetKDError' in err) return 'problem with the unlock key';
+  return 'the unlock service said no — try again';
 }
 
 export async function unlockPack(pack: DancePack, signer: SocialSigner, config: SocialConfig, onProgress?: (message: string | null) => void): Promise<void> {
-  if (!pack.gateJson) throw new Error('sealed pack has no gate metadata');
+  if (!pack.gateJson) throw new Error('this locked pack is missing its lock information');
   const parsed = parseGateJson(pack.gateJson);
-  if (!parsed || parsed.version !== 3 || parsed.epoch === undefined) throw new Error('only Haven-AOL v3 epoch gates are supported');
+  if (!parsed || parsed.version !== 3 || parsed.epoch === undefined) throw new Error('this pack uses an older lock format');
   if (hasUnlocked(pack)) return;
   if (await restorePackFromOsBridge(pack)) {
     onProgress?.(null);
@@ -226,13 +226,13 @@ function base64Decode(value: string): Uint8Array {
 }
 
 export async function decryptPackBytes(pack: DancePack, sealed: Uint8Array, onProgress?: (done: number, total: number) => void): Promise<Uint8Array> {
-  if (!pack.gateJson) throw new Error('sealed pack has no gate metadata');
+  if (!pack.gateJson) throw new Error('this locked pack is missing its lock information');
   const parsed = parseGateJson(pack.gateJson);
-  if (!parsed || parsed.version !== 3 || parsed.epoch === undefined) throw new Error('only Haven-AOL v3 epoch gates are supported');
+  if (!parsed || parsed.version !== 3 || parsed.epoch === undefined) throw new Error('this pack uses an older lock format');
   const vetKey = vetKeys.get(cacheKey(parsed.gate, BigInt(parsed.epoch)));
-  if (!vetKey) throw new Error('epoch key not unlocked on this device');
+  if (!vetKey) throw new Error('this pack is not unlocked on this device yet');
   const raw = parsed.raw as { encryptedAesKey?: unknown };
-  if (typeof raw.encryptedAesKey !== 'string') throw new Error('gate metadata has no encrypted AES key');
+  if (typeof raw.encryptedAesKey !== 'string') throw new Error('this pack is missing its key');
   const vetkeys = await import('@icp-sdk/vetkeys');
   const aesKey = vetkeys.IbeCiphertext.deserialize(base64Decode(raw.encryptedAesKey)).decrypt(vetKey);
   return openSealedBytes(sealed, aesKey, onProgress);

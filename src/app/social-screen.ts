@@ -12,7 +12,7 @@ function accessLabel(pack: SocialPack): string {
   if (pack.importState === 'downloading' || pack.importState === 'importing') return pack.progress ?? 'Working…';
   if (pack.access === 'sample') return 'Sample';
   if (pack.access === 'open') return 'Available';
-  if (pack.access === 'error') return 'Balance check failed';
+  if (pack.access === 'error') return 'Could not check your wallet';
   return 'Locked';
 }
 
@@ -27,18 +27,18 @@ export function socialScreen(onClose: () => void, onImported: (added: number) =>
   const status = h('p', { class: 'notice', role: 'status' });
 
   function render(): void {
-    const wallet = snapshot.walletAddress ? `${snapshot.walletAddress.slice(0, 6)}…${snapshot.walletAddress.slice(-4)}` : 'Anonymous';
+    const wallet = snapshot.walletAddress ? `${snapshot.walletAddress.slice(0, 6)}…${snapshot.walletAddress.slice(-4)}` : 'Not connected';
     header.replaceChildren(
       h('button', { class: 'ghost', onclick: onClose }, '← Songs'),
-      h('strong', {}, 'Social packs'),
+      h('strong', {}, 'Shared song packs'),
       h('span', { class: 'wallet' }, wallet),
       snapshot.walletAddress ? h('button', { class: 'ghost', onclick: () => void catalog?.disconnect() }, 'Disconnect') : h('button', { class: 'primary', onclick: () => void catalog?.connect() }, 'Connect wallet'),
       h('button', { class: 'ghost', onclick: () => void catalog?.refresh() }, snapshot.loading ? 'Loading…' : 'Refresh'),
     );
     const rows: HTMLElement[] = [];
-    if (snapshot.error) rows.push(h('p', { class: 'notice error' }, `Feed error: ${snapshot.error}`));
-    if (snapshot.walletError) rows.push(h('p', { class: 'notice error' }, `Wallet error: ${snapshot.walletError}`));
-    if (snapshot.packs.length === 0 && !snapshot.loading) rows.push(h('p', { class: 'notice' }, 'No packs found. Publish haven.file.full records with a stepmania-pack manifest.'));
+    if (snapshot.error) rows.push(h('p', { class: 'notice error' }, `Could not load packs: ${snapshot.error}`));
+    if (snapshot.walletError) rows.push(h('p', { class: 'notice error' }, `Wallet problem: ${snapshot.walletError}`));
+    if (snapshot.packs.length === 0 && !snapshot.loading) rows.push(h('p', { class: 'notice' }, 'No shared packs found yet. Song packs people share on this desktop will appear here.'));
     for (const pack of snapshot.packs) {
       const canDownload = pack.access === 'sample' || pack.access === 'open';
       const busy = pack.importState === 'downloading' || pack.importState === 'importing';

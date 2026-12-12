@@ -60,7 +60,7 @@ async function boundedFetch(config: SocialConfig, input: RequestInfo | URL, init
       release();
     }
   }
-  throw new Error('Arkiv rate limit cooldown');
+  throw new Error('Too many lookups right now — wait a moment and refresh');
 }
 
 const clients = new Map<string, ReturnType<typeof createPublicClient>>();

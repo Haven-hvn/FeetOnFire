@@ -333,13 +333,13 @@ function libraryScreen(): Screen {
     );
   }
 
-  const importButtons = [h('button', { class: 'primary', onclick: openSocial }, 'Social packs')];
+  const importButtons = [h('button', { class: 'primary', onclick: openSocial }, 'Shared packs')];
   const empty = h(
     'div',
     { class: 'empty' },
     h('h2', {}, 'No songs yet'),
     h('p', {}, 'Browse social packs, or add a StepMania song folder, a pack folder, or a zip of either in Settings. You can also drop them anywhere on this page. Songs are copied into this browser\'s own storage and never leave your machine.'),
-    h('div', { class: 'actions' }, h('button', { class: 'primary', onclick: openSocial }, 'Browse social packs'), h('button', { onclick: () => app.show(settingsScreen(app)) }, 'Add songs in Settings…')),
+    h('div', { class: 'actions' }, h('button', { class: 'primary', onclick: openSocial }, 'Browse shared packs'), h('button', { onclick: () => app.show(settingsScreen(app)) }, 'Add songs in Settings…')),
   );
   const body = h('div', { class: 'library-body' }, list, detail);
 
