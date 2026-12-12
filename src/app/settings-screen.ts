@@ -276,7 +276,7 @@ export function settingsScreen(app: App): Screen {
         h('h2', {}, 'Play'),
         h('div', { class: 'field' }, h('label', {}, 'Speed ', speed), speedNote),
         h('p', { class: 'note' }, '2x: twice the song\'s tempo. C450: a constant 450 BPM. M450: the fastest part at 450 BPM.'),
-        h('div', { class: 'field' }, check('reverse', 'Reverse scroll'), check('failOff', 'Fail off'), check('autoplay', 'Autoplay (scores are not kept)')),
+        h('div', { class: 'field' }, check('reverse', 'Reverse scroll'), check('failOff', 'No fail (song never stops)'), check('autoplay', 'Autoplay (scores are not kept)')),
         h('div', { class: 'field' }, h('label', {}, 'Background brightness ', dim)),
       ),
       h(
@@ -287,7 +287,7 @@ export function settingsScreen(app: App): Screen {
         h('p', { class: 'note' }, 'If steps on the beat are judged late, make the offset more negative; if early, more positive. It depends on your speakers or headphones, not on you: set it once per setup.'),
         latencyNote,
         calibrationOut,
-        h('div', { class: 'field' }, h('label', {}, 'Draw ahead ', visual, ' ms')),
+        h('div', { class: 'field' }, h('label', {}, 'Show arrows early ', visual, ' ms')),
         h('p', { class: 'note' }, 'Moves the arrows only. Raise it if the arrows reach the targets after the beat is heard (a slow display).'),
       ),
       h(
