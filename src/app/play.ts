@@ -319,7 +319,7 @@ export async function resultsScreen(app: App, song: SongRecord, chart: ChartReco
       h('p', { class: 'eyebrow' }, r.autoplay ? 'Autoplay' : finished ? 'Song complete' : r.failed ? 'Failed' : 'Stopped before the end'),
       h('h1', {}, song.title),
       h('p', { class: 'sub' }, `${song.artist} · ${chart.difficulty} ${chart.meter}`),
-      h('div', { class: 'grade-row' }, h('div', { class: `grade grade-${grade.toLowerCase()}` }, grade), h('div', { class: 'percent' }, percentText, record ? h('span', { class: 'record' }, best === null ? 'First clear' : 'New best') : null)),
+      h('div', { class: 'grade-row', 'aria-live': 'polite' }, h('div', { class: `grade grade-${grade.toLowerCase()}` }, grade), h('div', { class: 'percent' }, percentText, record ? h('span', { class: 'record' }, best === null ? 'First clear' : 'New best') : null)),
       h(
         'dl',
         { class: 'counts' },
