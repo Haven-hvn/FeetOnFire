@@ -325,7 +325,7 @@ function libraryScreen(): Screen {
         (added) => {
           void listSongs().then((loaded) => {
             songs = loaded;
-            say(`${added} social song${added === 1 ? '' : 's'} imported.`);
+            say(`${added} song${added === 1 ? '' : 's'} imported from shared packs.`);
             render();
           });
         },
@@ -338,7 +338,7 @@ function libraryScreen(): Screen {
     'div',
     { class: 'empty' },
     h('h2', {}, 'No songs yet'),
-    h('p', {}, 'Browse shared packs, or add a song folder, a pack folder, or a zip of either in Settings. You can also drop them anywhere on this page. Songs are copied into this browser\'s own storage and never leave your machine.'),
+    h('p', {}, 'Browse shared packs, add folders in Settings, or drop files anywhere here. Songs stay in this browser only.'),
     h('div', { class: 'actions' }, h('button', { class: 'primary', onclick: openSocial }, 'Browse shared packs'), h('button', { onclick: () => app.show(settingsScreen(app)) }, 'Add songs in Settings…')),
   );
   const body = h('div', { class: 'library-body' }, list, detail);
