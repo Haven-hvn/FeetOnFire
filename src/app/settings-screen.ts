@@ -66,8 +66,8 @@ export function settingsScreen(app: App): Screen {
     const ms = (engine.context.baseLatency + engine.context.outputLatency) * 1000;
     latencyNote.textContent =
       ms > HIGH_LATENCY_MS
-        ? `Your audio output reports ${ms.toFixed(0)} ms of delay, which is typical of Bluetooth. The game allows for what is reported, but wireless audio often has more: use "Tap to set", or switch to wired audio.`
-        : `Your audio output reports ${ms.toFixed(0)} ms of delay; the game allows for it.`;
+        ? `Your audio reports ${ms.toFixed(0)} ms of delay — typical of Bluetooth. Wireless usually adds more: tap to set, or use wired audio.`
+        : `Your audio reports ${ms.toFixed(0)} ms of delay; the game allows for it.`;
     latencyNote.classList.toggle('warn', ms > HIGH_LATENCY_MS);
   };
   showLatency();

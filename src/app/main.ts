@@ -452,9 +452,13 @@ function showCrashFallback(err: unknown): void {
   title.textContent = 'Something went wrong opening the dance game.';
   const body = document.createElement('p');
   body.textContent = 'Reloading usually fixes it — your songs and settings are saved in this browser and will not be lost.';
-  const detail = document.createElement('p');
-  detail.style.cssText = 'font-family:monospace;font-size:11px;word-break:break-word';
-  detail.textContent = err instanceof Error ? err.message : String(err);
+  const detail = document.createElement('details');
+  const detailSummary = document.createElement('summary');
+  detailSummary.textContent = 'Details';
+  const detailText = document.createElement('p');
+  detailText.style.cssText = 'font-family:monospace;font-size:11px;word-break:break-word';
+  detailText.textContent = err instanceof Error ? err.message : String(err);
+  detail.append(detailSummary, detailText);
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.textContent = 'Reload';
