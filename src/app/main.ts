@@ -443,9 +443,34 @@ window.addEventListener('keydown', (e) => {
   if (current?.onKey?.(e)) e.preventDefault();
 });
 
-app.input.start();
-void app.input.openKnownHid();
-app.show(titleScreen());
+function showCrashFallback(err: unknown): void {
+  if (host.childElementCount > 0) return;
+  const box = document.createElement('div');
+  box.style.cssText = 'padding:24px;font-family:Tahoma,sans-serif;font-size:13px';
+  const title = document.createElement('h2');
+  title.style.fontSize = '16px';
+  title.textContent = 'Something went wrong opening the dance game.';
+  const body = document.createElement('p');
+  body.textContent = 'Reloading usually fixes it — your songs and settings are saved in this browser and will not be lost.';
+  const detail = document.createElement('p');
+  detail.style.cssText = 'font-family:monospace;font-size:11px;word-break:break-word';
+  detail.textContent = err instanceof Error ? err.message : String(err);
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.textContent = 'Reload';
+  btn.addEventListener('click', () => window.location.reload());
+  box.append(title, body, detail, btn);
+  host.replaceChildren(box);
+}
+
+try {
+  app.input.start();
+  void app.input.openKnownHid();
+  app.show(titleScreen());
+} catch (err) {
+  showCrashFallback(err);
+}
+window.addEventListener('error', (e) => showCrashFallback(e.error ?? e.message));
 
 // For the end-to-end test.
 (window as unknown as { __app: unknown }).__app = {
