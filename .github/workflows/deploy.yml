@@ -77,5 +77,23 @@ jobs:
         env:
           PINME_DOMAIN: ${{ vars.PINME_DOMAIN || secrets.PINME_DOMAIN }}
         run: |
-          if [ -n "$PINME_DOMAIN" ]; then npx pinme@2.0.12 upload ./out --domain "$PINME_DOMAIN"; else npx pinme@2.0.12 upload ./out; fi
+          if [ -n "$PINME_DOMAIN" ]; then DOMAIN_LABEL="${PINME_DOMAIN%%.*}"; npx pinme@2.0.12 upload ./out --domain "$DOMAIN_LABEL"; else npx pinme@2.0.12 upload ./out; fi
           npx pinme@2.0.12 list -l 3 || true
+      - name: Smoke check deployed domain
+        shell: bash
+        env:
+          PINME_DOMAIN: ${{ vars.PINME_DOMAIN || secrets.PINME_DOMAIN }}
+        run: |
+          # PINME_DOMAIN must be the bare label (e.g. "feetonfire"), not the FQDN —
+          # an FQDN bind reports success but the gateway 404s (2026-12-12 haven-bay incident).
+          DOMAIN_LABEL="${PINME_DOMAIN%%.*}"
+          URL="https://${DOMAIN_LABEL}.pinme.dev/"
+          echo "Smoke checking $URL"
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 "$URL" || echo "000")
+            echo "attempt $i: HTTP $CODE"
+            if [ "$CODE" = "200" ]; then echo "✅ $URL is live"; exit 0; fi
+            sleep 15
+          done
+          echo "❌ $URL did not return 200 after deploy — check PINME_DOMAIN is the bare label and re-run"
+          exit 1
