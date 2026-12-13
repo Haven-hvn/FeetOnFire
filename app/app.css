@@ -1353,6 +1353,11 @@ input[type='range'] {
   border-color: var(--accent);
 }
 
+.pack-card.pack-target {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
 .pack-main {
   min-width: 0;
   flex: 1;

@@ -472,10 +472,50 @@ function showCrashFallback(err: unknown): void {
   host.replaceChildren(box);
 }
 
+/** Open the shared-packs catalog aimed at one pack (Desktop 98 deep link). */
+function openSocialPack(entityKey: string): void {
+  app.show(
+    socialScreen(
+      () => app.show(libraryScreen()),
+      (added) => {
+        void listSongs().then((loaded) => {
+          songs = loaded;
+          app.show(libraryScreen());
+          if (added > 0) say(`${added} song${added === 1 ? '' : 's'} imported from shared packs.`);
+        });
+      },
+      entityKey,
+    ),
+  );
+}
+
 try {
   app.input.start();
   void app.input.openKnownHid();
-  app.show(titleScreen());
+  // Cold deep link from Desktop 98 ("open this pack in Dance Game"): the
+  // pack id is its Arkiv entity key, carried as ?entityKey= in our URL.
+  const bootParams = new URLSearchParams(window.location.search);
+  const bootEntityKey = bootParams.get('entityKey');
+  if (bootEntityKey && /^0x[0-9a-fA-F]{64}$/.test(bootEntityKey)) {
+    bootParams.delete('entityKey');
+    bootParams.delete('gateKey');
+    const rest = bootParams.toString();
+    window.history.replaceState(null, '', `${window.location.pathname}${rest ? `?${rest}` : ''}${window.location.hash}`);
+    openSocialPack(bootEntityKey.toLowerCase());
+  } else {
+    app.show(titleScreen());
+  }
+  // Warm deep links while the game is already open arrive over the bridge.
+  void import('../social/os-bridge.ts')
+    .then(({ registerHavenOsBridge }) => {
+      const bridge = registerHavenOsBridge({ appId: 'feetonfire' });
+      bridge?.onEvent('openEntity', (data) => {
+        const d = data as { entityKey?: unknown } | null;
+        const entityKey = typeof d?.entityKey === 'string' ? d.entityKey : null;
+        if (entityKey && /^0x[0-9a-fA-F]{64}$/.test(entityKey)) openSocialPack(entityKey.toLowerCase());
+      });
+    })
+    .catch(() => undefined);
 } catch (err) {
   showCrashFallback(err);
 }

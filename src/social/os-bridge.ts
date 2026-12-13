@@ -88,7 +88,7 @@ export interface HavenOsBridgeWelcome {
 export interface HavenOsBridgeEvent {
   channel: typeof HAVEN_OS_BRIDGE_CHANNEL;
   kind: 'event';
-  event: 'accountsChanged' | 'chainChanged' | 'configChanged' | 'keyringChanged';
+  event: 'accountsChanged' | 'chainChanged' | 'configChanged' | 'keyringChanged' | 'entitiesChanged' | 'openEntity';
   data: unknown;
 }
 

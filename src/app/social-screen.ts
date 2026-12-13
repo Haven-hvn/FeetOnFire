@@ -16,11 +16,13 @@ function accessLabel(pack: SocialPack): string {
   return 'Locked';
 }
 
-export function socialScreen(onClose: () => void, onImported: (added: number) => void): Screen {
+export function socialScreen(onClose: () => void, onImported: (added: number) => void, targetEntityKey?: string): Screen {
   const root = h('div', { class: 'screen social' });
   let catalog: Catalog | undefined;
   let snapshot: SocialSnapshot = { packs: [], loading: true };
   let closed = false;
+  let targetScrolled = false;
+  const targetKey = targetEntityKey?.toLowerCase();
 
   const header = h('div', { class: 'social-head' });
   const list = h('div', { class: 'social-list' });
@@ -39,11 +41,22 @@ export function socialScreen(onClose: () => void, onImported: (added: number) =>
     if (snapshot.error) rows.push(h('p', { class: 'notice error' }, `Could not load packs: ${snapshot.error}`));
     if (snapshot.walletError) rows.push(h('p', { class: 'notice error' }, `Wallet problem: ${snapshot.walletError}`));
     if (snapshot.packs.length === 0 && !snapshot.loading) rows.push(h('p', { class: 'notice' }, 'No shared packs found yet. Song packs people share on this desktop will appear here.'));
+    const targetPack = targetKey ? snapshot.packs.find((p) => p.id.toLowerCase() === targetKey) : undefined;
+    if (targetKey) {
+      status.textContent = snapshot.loading && !targetPack
+        ? 'Finding that pack…'
+        : targetPack
+          ? `Opened from My Files: ${targetPack.title}${targetPack.access === 'sample' || targetPack.access === 'open' ? ' — Download adds its songs.' : targetPack.access === 'locked' ? ' — it is locked until its folder is unlocked.' : '.'}`
+          : snapshot.loading
+            ? 'Finding that pack…'
+            : 'That pack is not in the shared catalog right now.';
+    }
     for (const pack of snapshot.packs) {
       const canDownload = pack.access === 'sample' || pack.access === 'open';
       const busy = pack.importState === 'downloading' || pack.importState === 'importing';
+      const isTarget = targetKey !== undefined && pack.id.toLowerCase() === targetKey;
       rows.push(
-        h('article', { class: `pack-card access-${pack.access}${busy ? ' busy' : ''}` },
+        h('article', { class: `pack-card access-${pack.access}${busy ? ' busy' : ''}${isTarget ? ' pack-target' : ''}`, 'data-pack-id': pack.id },
           h('div', { class: 'pack-main' },
             h('div', { class: 'pack-title' }, pack.title, pack.sample ? h('span', { class: 'badge sample' }, 'sample') : null),
             h('div', { class: 'pack-meta' }, pack.album ?? pack.media.name ?? 'StepMania pack', pack.media.size ? ` · ${megabytes(pack.media.size)}` : '', pack.songs.length ? ` · ${pack.songs.length} song${pack.songs.length === 1 ? '' : 's'}` : ''),
@@ -55,6 +68,12 @@ export function socialScreen(onClose: () => void, onImported: (added: number) =>
       );
     }
     list.replaceChildren(...rows);
+    if (targetKey && !targetScrolled && targetPack) {
+      targetScrolled = true;
+      const card = rows.find((r) => r.dataset.packId?.toLowerCase() === targetKey);
+      card?.scrollIntoView({ block: 'center' });
+      card?.querySelector<HTMLButtonElement>('button.primary:not(:disabled)')?.focus({ preventScroll: true });
+    }
   }
 
   void import('../social/catalog.ts').then(({ createSocialCatalog }) => {
