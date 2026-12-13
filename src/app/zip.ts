@@ -93,9 +93,24 @@ export async function readZip(file: Blob): Promise<ZipEntry[]> {
         const start = localOffset + 30 + local.getUint16(26, true) + local.getUint16(28, true);
         const data = file.slice(start, start + packed);
         if (method === 0) return data;
-        const inflated = await new Response(data.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
-        if (inflated.size !== size) throw new Error(`${path}: damaged entry`);
-        return inflated;
+        // Stream the inflate with a hard cap at the declared size: a header
+        // that lies about the output size must not be able to expand without
+        // bound in memory before the size check below ever runs.
+        const reader = data.stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+        const chunks: Uint8Array[] = [];
+        let total = 0;
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          total += value.byteLength;
+          if (total > size) {
+            await reader.cancel().catch(() => undefined);
+            throw new Error(`${path}: damaged entry`);
+          }
+          chunks.push(value);
+        }
+        if (total !== size) throw new Error(`${path}: damaged entry`);
+        return new Blob(chunks as BlobPart[]);
       },
     });
   }
