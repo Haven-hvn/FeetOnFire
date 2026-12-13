@@ -295,6 +295,7 @@ function libraryScreen(): Screen {
               songs = await listSongs();
               say(`Removed ${song.title}.`);
               render();
+              list.focus();
             },
           },
           'Remove',
