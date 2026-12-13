@@ -31,16 +31,25 @@ export function createSocialCatalog(onUpdate: Listener, config: SocialConfig = s
   };
   const packById = (id: string) => snapshot.packs.find((p) => p.id === id);
 
+  // Sequence guard: overlapping refreshes (open + manual Refresh +
+  // connect/disconnect) must not let a slower older scan overwrite the
+  // newer snapshot or clear its loading state.
+  let refreshSeq = 0;
+
   async function refresh(): Promise<void> {
+    const seq = ++refreshSeq;
+    const isCurrent = () => seq === refreshSeq;
     set({ loading: true, error: undefined });
     try {
       const [{ listDancePacks }, { walletStatus }, { evaluateGates }] = await Promise.all([import('./feed.ts'), import('./wallet.ts'), import('./entitlements.ts')]);
       const [packs, walletAddress] = await Promise.all([listDancePacks(config), walletStatus(config)]);
+      if (!isCurrent()) return;
       let balances = new Map<string, GateResult>();
       if (walletAddress) {
         const gates = [...new Map(packs.filter((p) => p.gate).map((p) => [`${p.gate!.chain}:${p.gate!.tokenAddress}:${p.gate!.threshold}`, p.gate!])).values()];
         balances = await evaluateGates(gates, walletAddress, config);
       }
+      if (!isCurrent()) return;
       const previous = new Map(snapshot.packs.map((p) => [p.id, p]));
       set({
         loading: false,
@@ -48,6 +57,7 @@ export function createSocialCatalog(onUpdate: Listener, config: SocialConfig = s
         packs: packs.map((pack) => ({ ...pack, access: packAccess(pack, walletAddress, balances), importState: previous.get(pack.id)?.importState ?? 'idle', progress: previous.get(pack.id)?.progress })),
       });
     } catch (error) {
+      if (!isCurrent()) return;
       set({ loading: false, error: error instanceof Error ? error.message : String(error) });
     }
   }
