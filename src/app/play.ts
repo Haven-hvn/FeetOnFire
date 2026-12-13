@@ -100,6 +100,7 @@ export async function playScreen(app: App, song: SongRecord, chart: ChartRecord)
   let leaving = false;
 
   const fail = (text: string): void => {
+    root.querySelector('.game-body')?.setAttribute('inert', '');
     const back = h('button', { class: 'primary', onclick: () => app.home() }, 'Back');
     message.replaceChildren(h('div', { class: 'overlay-box' }, h('p', {}, text), back));
     message.hidden = false;
@@ -120,6 +121,7 @@ export async function playScreen(app: App, song: SongRecord, chart: ChartRecord)
     if (!session || session.paused || leaving) return;
     pad.release();
     session.pause();
+    root.querySelector('.game-body')?.setAttribute('inert', '');
     const resume = h('button', { class: 'primary', onclick: () => unpause() }, 'Resume');
     message.replaceChildren(
       h(
@@ -137,6 +139,7 @@ export async function playScreen(app: App, song: SongRecord, chart: ChartRecord)
   };
   const unpause = (): void => {
     message.hidden = true;
+    root.querySelector('.game-body')?.removeAttribute('inert');
     session?.resume();
   };
   const quit = async (): Promise<void> => {
