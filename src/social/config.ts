@@ -22,7 +22,7 @@ function env(name: string, fallback = ''): string {
 
 export function socialConfig(): SocialConfig {
   const eip712 = Number(env('VITE_DANCE_EIP712_CHAIN_ID', '1'));
-  const maxRecords = Number(env('VITE_DANCE_MAX_RECORDS', '200'));
+  const maxRecords = Number(env('VITE_DANCE_MAX_RECORDS', '500'));
   return {
     arkivRpcUrl: env('VITE_DANCE_ARKIV_RPC_URL', 'https://rpc.rabdi.db-chain.testnet.arkiv.network'),
     arkivApiKey: env('VITE_DANCE_ARKIV_API_KEY'),
@@ -35,6 +35,6 @@ export function socialConfig(): SocialConfig {
     synapseBaseUrl: env('VITE_DANCE_SYNAPSE_BASE_URL', 'https://api.synapse.storage'),
     synapseApiKey: env('VITE_DANCE_SYNAPSE_API_KEY'),
     eip712ChainId: Number.isSafeInteger(eip712) && eip712 > 0 ? eip712 : 1,
-    maxRecords: Number.isSafeInteger(maxRecords) && maxRecords > 0 ? maxRecords : 200,
+    maxRecords: Number.isSafeInteger(maxRecords) && maxRecords > 0 ? maxRecords : 500,
   };
 }
