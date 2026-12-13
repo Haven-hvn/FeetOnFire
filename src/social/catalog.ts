@@ -81,6 +81,10 @@ export function createSocialCatalog(onUpdate: Listener, config: SocialConfig = s
   }
 
   function updatePack(id: string, patch: Partial<SocialPack>): void {
+    // No-op guard: progress callbacks fire per network chunk, and every
+    // emit rebuilds the whole catalog DOM. Identical patches stay silent.
+    const current = snapshot.packs.find((p) => p.id === id);
+    if (current && Object.entries(patch).every(([k, v]) => current[k as keyof SocialPack] === v)) return;
     set({ packs: snapshot.packs.map((p) => (p.id === id ? { ...p, ...patch } : p)) });
   }
 
@@ -92,7 +96,15 @@ export function createSocialCatalog(onUpdate: Listener, config: SocialConfig = s
     try {
       const [{ fetchPackBytes }, { decryptPackBytes, hasUnlocked, restorePackFromOsBridge, unlockPack }, { walletSigner }] = await Promise.all([import('./media.ts'), import('./aol.ts'), import('./wallet.ts')]);
       const controller = new AbortController();
-      const bytes = await fetchPackBytes(pack, config, (received, total) => updatePack(id, { progress: total ? `Downloading ${Math.round((received / total) * 100)}%` : `Downloading ${(received / 1048576).toFixed(1)} MB` }), controller.signal);
+      let lastProgressEmit = 0;
+      const bytes = await fetchPackBytes(pack, config, (received, total) => {
+        // Throttle: the fetch reader reports per chunk; the catalog DOM
+        // rebuilds on every emit, so coalesce to ~4 updates/sec.
+        const now = Date.now();
+        if (now - lastProgressEmit < 250) return;
+        lastProgressEmit = now;
+        updatePack(id, { progress: total ? `Downloading ${Math.round((received / total) * 100)}%` : `Downloading ${(received / 1048576).toFixed(1)} MB` });
+      }, controller.signal);
       let zip = bytes;
       if (pack.sealed) {
         updatePack(id, { progress: 'Unlocking…' });
@@ -102,7 +114,12 @@ export function createSocialCatalog(onUpdate: Listener, config: SocialConfig = s
           await unlockPack(pack, signer, config, (message) => updatePack(id, { progress: message ?? 'Unlocking…' }));
         }
         updatePack(id, { importState: 'importing', progress: 'Decrypting…' });
-        zip = await decryptPackBytes(pack, bytes, (done, total) => updatePack(id, { progress: `Decrypting ${Math.round((done / Math.max(1, total)) * 100)}%` }));
+        zip = await decryptPackBytes(pack, bytes, (done, total) => {
+          const now = Date.now();
+          if (now - lastProgressEmit < 250) return;
+          lastProgressEmit = now;
+          updatePack(id, { progress: `Decrypting ${Math.round((done / Math.max(1, total)) * 100)}%` });
+        });
       }
       updatePack(id, { importState: 'importing', progress: 'Importing…' });
       const { importFiles } = await import('../app/store.ts');
