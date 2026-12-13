@@ -35,7 +35,7 @@ export function socialScreen(onClose: () => void, onImported: (added: number) =>
       h('strong', {}, 'Shared song packs'),
       h('span', { class: 'wallet' }, wallet),
       snapshot.walletAddress ? h('button', { class: 'ghost', onclick: () => void catalog?.disconnect() }, 'Disconnect') : h('button', { class: 'primary', onclick: () => void catalog?.connect() }, 'Connect wallet'),
-      h('button', { class: 'ghost', onclick: () => void catalog?.refresh() }, snapshot.loading ? 'Loading…' : 'Refresh'),
+      h('button', { class: 'ghost', disabled: snapshot.loading, onclick: () => void catalog?.refresh() }, snapshot.loading ? 'Loading…' : 'Refresh'),
     );
     const rows: HTMLElement[] = [];
     if (snapshot.error) rows.push(h('p', { class: 'notice error' }, `Could not load packs: ${snapshot.error}`));
