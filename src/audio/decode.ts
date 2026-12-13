@@ -201,7 +201,15 @@ const DECODERS: Record<AudioFormat, (bytes: Uint8Array) => Promise<DecodedAudio>
  * Decodes an audio file. `name` is the file's name; its extension decides which format is
  * tried first. Throws AudioDecodeError when the file cannot be played.
  */
+/** Refuse absurd inputs before copying/decoding: decode paths buffer the
+ * whole file (plus a copy for decodeAudioData, plus decoded PCM), so a
+ * multi-hundred-MB pick would exhaust the tab instead of erroring. */
+const MAX_DECODE_BYTES = 256 * 1024 * 1024;
+
 export async function decodeAudioFile(bytes: Uint8Array, name: string): Promise<DecodedAudio> {
+  if (bytes.length > MAX_DECODE_BYTES) {
+    throw new AudioDecodeError('failed', `"${name}" is too large to decode in the browser (${Math.round(bytes.length / (1024 * 1024))} MB).`);
+  }
   let last: AudioDecodeError | null = null;
   for (const format of formatOrder(name)) {
     try {
