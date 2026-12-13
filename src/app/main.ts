@@ -366,7 +366,10 @@ function libraryScreen(): Screen {
     'div',
     { class: 'screen library' },
     backdrop,
-    h('header', { class: 'bar' }, h('span', { class: 'wordmark' }, 'Dance Game'), search, h('span', { class: 'spacer' }), importButtons, h('button', { onclick: () => app.show(settingsScreen(app)) }, 'Settings')),
+    h('header', { class: 'bar' }, h('span', { class: 'wordmark' }, 'Dance Game'), search, h('span', { class: 'spacer' }), importButtons, h('button', { onclick: () => app.show(settingsScreen(app)) }, 'Settings'), ...(window.parent === window
+      // Standalone only: embedded, the desktop chrome already surrounds the game.
+      ? [h('a', { class: 'bar-link', href: 'https://web3-desktop.pinme.dev/?app=feetonfire', target: '_blank', rel: 'noopener noreferrer', title: 'Open inside Desktop 98 — shared song packs and unlocks' }, 'Desktop 98 ↗')]
+      : [])),
     status,
     empty,
     body,

@@ -113,7 +113,8 @@ input {
   color: inherit;
 }
 
-button {
+button,
+a.bar-link {
   background: var(--panel-2);
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -125,9 +126,15 @@ button {
     transform 0.12s;
 }
 
-button:hover {
+button:hover,
+a.bar-link:hover {
   border-color: var(--line-strong);
   background: rgba(52, 64, 96, 0.8);
+}
+
+a.bar-link {
+  color: inherit;
+  text-decoration: none;
 }
 
 button:active {
