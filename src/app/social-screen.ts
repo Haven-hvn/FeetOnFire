@@ -29,6 +29,15 @@ export function socialScreen(onClose: () => void, onImported: (added: number) =>
   const status = h('p', { class: 'notice', role: 'status' });
 
   function render(): void {
+    // Preserve keyboard focus across rebuilds: progress emits re-render
+    // several times a second during downloads, and replacing the focused
+    // button would drop focus to <body> every time.
+    const activeEl = document.activeElement;
+    const focusIdx =
+      activeEl instanceof HTMLButtonElement && root.contains(activeEl)
+        ? [...root.querySelectorAll('button')].indexOf(activeEl)
+        : -1;
+    const hadTargetScrolled = targetScrolled;
     const wallet = snapshot.walletAddress ? `${snapshot.walletAddress.slice(0, 6)}…${snapshot.walletAddress.slice(-4)}` : 'Not connected';
     header.replaceChildren(
       h('button', { class: 'ghost', onclick: onClose }, '← Songs'),
@@ -73,6 +82,11 @@ export function socialScreen(onClose: () => void, onImported: (added: number) =>
       const card = rows.find((r) => r.dataset.packId?.toLowerCase() === targetKey);
       card?.scrollIntoView({ block: 'center' });
       card?.querySelector<HTMLButtonElement>('button.primary:not(:disabled)')?.focus({ preventScroll: true });
+    }
+    // Restore the pre-rebuild focus (unless the deep-link target just took it).
+    if (focusIdx >= 0 && hadTargetScrolled) {
+      const next = root.querySelectorAll('button')[focusIdx];
+      if (next instanceof HTMLButtonElement && !next.disabled) next.focus({ preventScroll: true });
     }
   }
 
