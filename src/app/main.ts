@@ -198,6 +198,10 @@ function libraryScreen(): Screen {
     const shown = visible();
     if (!shown.some((s) => s.id === selectedId)) selectedId = shown[0]?.id ?? null;
     const rows: HTMLElement[] = [];
+    if (shown.length === 0 && query) {
+      // A zero-match search otherwise renders a silently blank list.
+      rows.push(h('div', { class: 'pack' }, `No songs match “${query}”.`));
+    }
     let pack: string | null = null;
     for (const song of shown) {
       if (song.pack !== pack) {
