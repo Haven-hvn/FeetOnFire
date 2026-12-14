@@ -20,12 +20,55 @@ let current: Screen | null = null;
 let engine: AudioEngine | null = null;
 let enginePromise: Promise<AudioEngine> | null = null;
 
-// What the song list remembers between visits to it.
+// What the song list remembers between visits to it — persisted so an
+// iframe remount (desktop session restore) reopens the same library view.
+const LIBRARY_STATE_KEY = 'dance.library.v1';
+interface LibraryState {
+  query: string;
+  selectedId: string | null;
+  selectedChartKey: string | null;
+  scrollTop: number;
+}
+function loadLibraryState(): LibraryState {
+  const fallback: LibraryState = { query: '', selectedId: null, selectedChartKey: null, scrollTop: 0 };
+  try {
+    const raw = JSON.parse(localStorage.getItem(LIBRARY_STATE_KEY) ?? 'null') as Partial<LibraryState> | null;
+    if (!raw || typeof raw !== 'object') return fallback;
+    return {
+      query: typeof raw.query === 'string' ? raw.query.slice(0, 200) : fallback.query,
+      selectedId: typeof raw.selectedId === 'string' ? raw.selectedId : null,
+      selectedChartKey: typeof raw.selectedChartKey === 'string' ? raw.selectedChartKey : null,
+      scrollTop: typeof raw.scrollTop === 'number' && Number.isFinite(raw.scrollTop) && raw.scrollTop > 0 ? raw.scrollTop : 0,
+    };
+  } catch {
+    return fallback;
+  }
+}
+const savedLibrary = loadLibraryState();
 let songs: SongRecord[] = [];
-let selectedId: string | null = null;
-let selectedChartKey: string | null = null;
-let query = '';
-let libraryScrollTop = 0;
+let selectedId: string | null = savedLibrary.selectedId;
+let selectedChartKey: string | null = savedLibrary.selectedChartKey;
+let query = savedLibrary.query;
+let libraryScrollTop = savedLibrary.scrollTop;
+let libraryStateTimer: number | undefined;
+function writeLibraryState(): void {
+  try {
+    localStorage.setItem(
+      LIBRARY_STATE_KEY,
+      JSON.stringify({ query, selectedId, selectedChartKey, scrollTop: libraryScrollTop }),
+    );
+  } catch {
+    // storage unavailable: memory-only for this visit
+  }
+}
+function saveLibraryState(): void {
+  window.clearTimeout(libraryStateTimer);
+  libraryStateTimer = window.setTimeout(writeLibraryState, 300);
+}
+window.addEventListener('pagehide', () => {
+  window.clearTimeout(libraryStateTimer);
+  writeLibraryState();
+});
 /** Two-step remove arm (native confirm() is blocked in the desktop sandbox). */
 let removeArmedId: string | null = null;
 let removeArmTimer: number | undefined;
@@ -196,6 +239,7 @@ function libraryScreen(): Screen {
 
   search.addEventListener('input', () => {
     query = search.value;
+    saveLibraryState();
     render();
   });
 
@@ -281,6 +325,7 @@ function libraryScreen(): Screen {
               'aria-label': `${c.difficulty}, level ${c.meter}${best ? `, ${best.failed ? 'failed' : `best ${best.grade} ${best.percent.toFixed(2)}%`}` : ', not played'}`,
               onclick: () => {
                 selectedChartKey = c.key;
+                saveLibraryState();
                 void renderDetail();
               },
             },
@@ -331,6 +376,7 @@ function libraryScreen(): Screen {
   function select(id: string): void {
     if (id !== selectedId) app.sfx('move');
     selectedId = id;
+    saveLibraryState();
     renderList();
     void renderDetail();
     schedulePreview(selected());
@@ -374,6 +420,7 @@ function libraryScreen(): Screen {
   // Scroll position survives trips to gameplay/settings and back.
   list.addEventListener('scroll', () => {
     libraryScrollTop = list.scrollTop;
+    saveLibraryState();
   }, { passive: true });
   let scrollRestored = false;
 
@@ -467,6 +514,7 @@ function libraryScreen(): Screen {
         if (next && next.key !== selectedChartKey) {
           app.sfx('move');
           selectedChartKey = next.key;
+          saveLibraryState();
           void renderDetail();
         }
         return true;
