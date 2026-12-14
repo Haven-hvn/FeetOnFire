@@ -25,6 +25,7 @@ let songs: SongRecord[] = [];
 let selectedId: string | null = null;
 let selectedChartKey: string | null = null;
 let query = '';
+let libraryScrollTop = 0;
 
 let musicQueue: Promise<unknown> = Promise.resolve();
 /** The music last decoded for a preview: going back and forth between two songs is common. */
@@ -352,6 +353,12 @@ function libraryScreen(): Screen {
   );
   const body = h('div', { class: 'library-body' }, list, detail);
 
+  // Scroll position survives trips to gameplay/settings and back.
+  list.addEventListener('scroll', () => {
+    libraryScrollTop = list.scrollTop;
+  }, { passive: true });
+  let scrollRestored = false;
+
   function render(): void {
     redraw = render;
     const any = songs.some((s) => playable(s).length > 0);
@@ -360,6 +367,12 @@ function libraryScreen(): Screen {
     search.hidden = !any;
     renderList();
     void renderDetail();
+    if (!scrollRestored && any && libraryScrollTop > 0) {
+      scrollRestored = true;
+      requestAnimationFrame(() => {
+        list.scrollTop = libraryScrollTop;
+      });
+    }
   }
 
   const root = h(
