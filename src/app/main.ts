@@ -48,6 +48,7 @@ const app: App = {
     enginePromise ??= AudioEngine.create().then(async (created) => {
       await created.loadSound(SFX.mine, mineSound(created.sampleRate));
       for (const [id, sound] of menuSounds(created.sampleRate)) await created.loadSound(id, sound);
+      created.setMusicGain(settings.musicVolume);
       return (engine = created);
     });
     return enginePromise.then(async (e) => {

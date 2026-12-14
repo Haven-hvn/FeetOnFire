@@ -44,6 +44,12 @@ export function settingsScreen(app: App): Screen {
     s.backgroundDim = Number(dim.value);
     changed();
   });
+  const musicVolume = h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: s.musicVolume, 'aria-label': 'Music volume' });
+  musicVolume.addEventListener('input', () => {
+    s.musicVolume = Number(musicVolume.value);
+    app.engine?.setMusicGain(s.musicVolume);
+    changed();
+  });
 
   // ------------------------------------------------------------------ timing
   const offset = h('input', { type: 'number', value: s.globalOffsetMs, step: 1, min: -1000, max: 1000 });
@@ -278,6 +284,7 @@ export function settingsScreen(app: App): Screen {
         h('p', { class: 'note' }, '2x: twice the song\'s tempo. C450: a constant 450 BPM. M450: the fastest part at 450 BPM.'),
         h('div', { class: 'field' }, check('reverse', 'Reverse scroll'), check('failOff', 'No fail (song never stops)'), check('autoplay', 'Autoplay (scores are not kept)')),
         h('div', { class: 'field' }, h('label', {}, 'Background brightness ', dim)),
+        h('div', { class: 'field' }, h('label', {}, 'Music volume ', musicVolume)),
       ),
       h(
         'section',

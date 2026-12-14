@@ -19,6 +19,8 @@ export interface Settings {
   visualLeadMs: number;
   /** Brightness of the song's picture behind the field, 0..1. */
   backgroundDim: number;
+  /** Master music volume, 0..1 (menu/tap sounds stay put). */
+  musicVolume: number;
   bindings: Bindings;
 }
 
@@ -30,6 +32,7 @@ export const DEFAULT_SETTINGS: Settings = {
   globalOffsetMs: 0,
   visualLeadMs: 0,
   backgroundDim: 0.3,
+  musicVolume: 1,
   bindings: { ...DEFAULT_BINDINGS },
 };
 
@@ -47,6 +50,7 @@ export function loadSettings(): Settings {
     out.globalOffsetMs = number(raw.globalOffsetMs, -1000, 1000, 0);
     out.visualLeadMs = number(raw.visualLeadMs, -500, 500, 0);
     out.backgroundDim = number(raw.backgroundDim, 0, 1, DEFAULT_SETTINGS.backgroundDim);
+    out.musicVolume = number(raw.musicVolume, 0, 1, DEFAULT_SETTINGS.musicVolume);
     if (raw.bindings !== undefined) out.bindings = cleanBindings(raw.bindings);
   } catch {
     // Unreadable: the defaults.
