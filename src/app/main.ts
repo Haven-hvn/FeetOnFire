@@ -469,7 +469,9 @@ window.addEventListener('keydown', (e) => {
 });
 
 function showCrashFallback(err: unknown): void {
-  if (host.childElementCount > 0) return;
+  // Show only when nothing real is on screen yet — the static boot splash
+  // doesn't count (it would otherwise strand a boot crash on "Loading…").
+  if (host.childElementCount > 0 && !host.querySelector(':scope > #boot-splash')) return;
   const box = document.createElement('div');
   box.style.cssText = 'padding:24px;font-family:Tahoma,sans-serif;font-size:13px';
   const title = document.createElement('h2');
