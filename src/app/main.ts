@@ -498,6 +498,22 @@ window.addEventListener('keydown', (e) => {
   if (current?.onKey?.(e)) e.preventDefault();
 });
 
+// Paste-to-import: a copied song/zip file imports from anywhere in the game
+// (same path as picker/drop). Text pastes into fields still win when the
+// clipboard carries plain text targeted at a text field.
+window.addEventListener('paste', (e) => {
+  const f = e.clipboardData?.files?.[0];
+  if (!f) return;
+  const t = e.target as HTMLElement | null;
+  const typingText =
+    t instanceof HTMLTextAreaElement ||
+    t?.isContentEditable === true ||
+    (t instanceof HTMLInputElement && t.type !== 'range' && t.type !== 'checkbox' && t.type !== 'file');
+  if (typingText && e.clipboardData?.getData('text/plain')) return;
+  e.preventDefault();
+  void importPicked([{ path: f.name, file: f }]);
+});
+
 function showCrashFallback(err: unknown): void {
   // Show only when nothing real is on screen yet — the static boot splash
   // doesn't count (it would otherwise strand a boot crash on "Loading…").
