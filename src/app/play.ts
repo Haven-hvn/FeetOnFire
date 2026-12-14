@@ -99,7 +99,26 @@ export async function playScreen(app: App, song: SongRecord, chart: ChartRecord)
   let closed = false;
   let leaving = false;
 
+  // Keep the screen awake through a song (mobile browsers would otherwise
+  // sleep mid-chart); released on close/fail, re-acquired when visible again.
+  let wakeLock: WakeLockSentinel | null = null;
+  const acquireWakeLock = (): void => {
+    if (typeof navigator === 'undefined' || !('wakeLock' in navigator) || wakeLock) return;
+    void navigator.wakeLock
+      .request('screen')
+      .then((lock) => {
+        wakeLock = lock;
+      })
+      .catch(() => undefined);
+  };
+  const releaseWakeLock = (): void => {
+    const lock = wakeLock;
+    wakeLock = null;
+    void lock?.release().catch(() => undefined);
+  };
+
   const fail = (text: string): void => {
+    releaseWakeLock();
     root.querySelector('.game-body')?.setAttribute('inert', '');
     const back = h('button', { class: 'primary', onclick: () => app.home() }, 'Back');
     message.replaceChildren(h('div', { class: 'overlay-box' }, h('p', {}, text), back));
@@ -198,6 +217,7 @@ export async function playScreen(app: App, song: SongRecord, chart: ChartRecord)
       }
       session.onFinished = () => void end(true);
       session.onError = (text) => fail(`The game stopped: ${text}`);
+      acquireWakeLock();
       message.hidden = true;
       const picture = await songFile(song, song.background);
       if (picture && session) {
@@ -221,6 +241,7 @@ export async function playScreen(app: App, song: SongRecord, chart: ChartRecord)
   // game window in every browser, but visibilitychange reliably fires.
   const onVisibility = (): void => {
     if (document.visibilityState === 'hidden') onBlur();
+    else if (session && !session.paused) acquireWakeLock();
   };
   document.addEventListener('visibilitychange', onVisibility);
 
@@ -235,6 +256,7 @@ export async function playScreen(app: App, song: SongRecord, chart: ChartRecord)
     },
     close() {
       closed = true;
+      releaseWakeLock();
       window.removeEventListener('blur', onBlur);
       document.removeEventListener('visibilitychange', onVisibility);
       pad.release();
