@@ -26,6 +26,9 @@ let selectedId: string | null = null;
 let selectedChartKey: string | null = null;
 let query = '';
 let libraryScrollTop = 0;
+/** Two-step remove arm (native confirm() is blocked in the desktop sandbox). */
+let removeArmedId: string | null = null;
+let removeArmTimer: number | undefined;
 
 let musicQueue: Promise<unknown> = Promise.resolve();
 /** The music last decoded for a preview: going back and forth between two songs is common. */
@@ -295,7 +298,21 @@ function libraryScreen(): Screen {
           {
             class: 'quiet',
             onclick: async () => {
-              if (!confirm(`Remove "${song.title}" and its scores from this browser?`)) return;
+              // Two-step confirm: native confirm() is blocked inside the
+              // desktop's sandboxed iframe (no allow-modals), so it must
+              // never gate destructive actions here.
+              if (removeArmedId !== song.id) {
+                removeArmedId = song.id;
+                window.clearTimeout(removeArmTimer);
+                removeArmTimer = window.setTimeout(() => {
+                  removeArmedId = null;
+                  if (selected()?.id === song.id) void renderDetail();
+                }, 4000);
+                void renderDetail();
+                return;
+              }
+              removeArmedId = null;
+              window.clearTimeout(removeArmTimer);
               await deleteSong(song);
               songs = await listSongs();
               say(`Removed ${song.title}.`);
@@ -303,7 +320,7 @@ function libraryScreen(): Screen {
               list.focus();
             },
           },
-          'Remove',
+          removeArmedId === song.id ? 'Really remove?' : 'Remove',
         ),
       ),
       h('p', { class: 'note' }, `${app.settings.speed}${app.settings.reverse ? ', reverse' : ''}${app.settings.failOff ? ', fail off' : ''} · offset ${app.settings.globalOffsetMs} ms · ${megabytes(song.bytes)}`),
