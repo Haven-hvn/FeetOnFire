@@ -406,12 +406,15 @@ function libraryScreen(): Screen {
     h('footer', { class: 'hints' }, hint('↑↓', 'Song'), hint('←→', 'Difficulty'), hint('Enter', 'Play'), hint('/', 'Search'), hint('Esc', 'Pause in game')),
   );
 
-  // Hidden (minimized desktop window / background tab): stop the preview
-  // loop instead of playing music nobody can see or control.
+  // Hidden (minimized desktop window / background tab) or focus moved to
+  // another desktop window: stop the preview loop instead of playing music
+  // nobody selected to hear right now.
   const onVisibility = (): void => {
     if (document.visibilityState === 'hidden') stopPreview();
   };
   document.addEventListener('visibilitychange', onVisibility);
+  const onBlur = (): void => stopPreview();
+  window.addEventListener('blur', onBlur);
 
   root.addEventListener('dragover', (e) => {
     e.preventDefault();
@@ -479,6 +482,7 @@ function libraryScreen(): Screen {
     },
     close() {
       document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('blur', onBlur);
       stopPreview();
       closed = true;
       redraw = null;
