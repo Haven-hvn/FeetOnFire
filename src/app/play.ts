@@ -217,6 +217,12 @@ export async function playScreen(app: App, song: SongRecord, chart: ChartRecord)
     pauseMenu();
   };
   window.addEventListener('blur', onBlur);
+  // Minimizing the desktop window (display:none iframe) may not blur the
+  // game window in every browser, but visibilitychange reliably fires.
+  const onVisibility = (): void => {
+    if (document.visibilityState === 'hidden') onBlur();
+  };
+  document.addEventListener('visibilitychange', onVisibility);
 
   return {
     root,
@@ -230,6 +236,7 @@ export async function playScreen(app: App, song: SongRecord, chart: ChartRecord)
     close() {
       closed = true;
       window.removeEventListener('blur', onBlur);
+      document.removeEventListener('visibilitychange', onVisibility);
       pad.release();
       void session?.stop(0.1);
       session = null;

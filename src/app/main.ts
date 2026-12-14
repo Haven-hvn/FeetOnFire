@@ -406,6 +406,13 @@ function libraryScreen(): Screen {
     h('footer', { class: 'hints' }, hint('↑↓', 'Song'), hint('←→', 'Difficulty'), hint('Enter', 'Play'), hint('/', 'Search'), hint('Esc', 'Pause in game')),
   );
 
+  // Hidden (minimized desktop window / background tab): stop the preview
+  // loop instead of playing music nobody can see or control.
+  const onVisibility = (): void => {
+    if (document.visibilityState === 'hidden') stopPreview();
+  };
+  document.addEventListener('visibilitychange', onVisibility);
+
   root.addEventListener('dragover', (e) => {
     e.preventDefault();
     root.classList.add('dropping');
@@ -471,6 +478,7 @@ function libraryScreen(): Screen {
       return false;
     },
     close() {
+      document.removeEventListener('visibilitychange', onVisibility);
       stopPreview();
       closed = true;
       redraw = null;
