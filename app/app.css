@@ -48,6 +48,20 @@ html {
   border: 2px solid #05070c;
 }
 
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+button,
+a,
+input,
+select,
+textarea,
+label {
+  touch-action: manipulation;
+}
+
 html,
 body {
   height: 100%;
