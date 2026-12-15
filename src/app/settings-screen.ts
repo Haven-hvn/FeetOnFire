@@ -39,14 +39,16 @@ export function settingsScreen(app: App): Screen {
     });
     return h('label', { class: 'check' }, box, label);
   };
-  const dim = h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: s.backgroundDim });
+  const dim = h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: s.backgroundDim, 'aria-valuetext': `${Math.round(s.backgroundDim * 100)}%` });
   dim.addEventListener('input', () => {
     s.backgroundDim = Number(dim.value);
+    dim.setAttribute('aria-valuetext', `${Math.round(s.backgroundDim * 100)}%`);
     changed();
   });
-  const musicVolume = h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: s.musicVolume, 'aria-label': 'Music volume' });
+  const musicVolume = h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: s.musicVolume, 'aria-label': 'Music volume', 'aria-valuetext': `${Math.round(s.musicVolume * 100)}%` });
   musicVolume.addEventListener('input', () => {
     s.musicVolume = Number(musicVolume.value);
+    musicVolume.setAttribute('aria-valuetext', `${Math.round(s.musicVolume * 100)}%`);
     app.engine?.setMusicGain(s.musicVolume);
     changed();
   });
