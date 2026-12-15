@@ -27,6 +27,27 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(160, 180, 220, 0.35) #05070c;
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-track {
+  background: #05070c;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgba(160, 180, 220, 0.35);
+  border: 2px solid #05070c;
+}
+
 html,
 body {
   height: 100%;
