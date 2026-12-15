@@ -267,6 +267,7 @@ function libraryScreen(): Screen {
             role: 'option',
             'aria-selected': song.id === selectedId,
             'aria-label': `${song.title} by ${song.artist} (${levels.map((c) => `${c.difficulty} ${c.meter}`).join(', ')})`,
+            id: `songopt-${song.id}`,
             'data-id': song.id,
             onclick: () => select(song.id),
             ondblclick: () => void start(),
@@ -278,10 +279,14 @@ function libraryScreen(): Screen {
       );
     }
     list.replaceChildren(...rows);
+    // The listbox container keeps focus (tabindex=0); activedescendant tells
+    // AT which option the arrow keys have selected (announced on change).
+    list.setAttribute('aria-activedescendant', selectedId ? `songopt-${selectedId}` : '');
     list.querySelector('.selected')?.scrollIntoView({ block: 'nearest' });
   }
 
   async function renderDetail(): Promise<void> {
+    const hadDetailFocus = detail.contains(document.activeElement);
     const song = selected();
     if (bannerUrl) URL.revokeObjectURL(bannerUrl);
     bannerUrl = null;
@@ -372,6 +377,11 @@ function libraryScreen(): Screen {
       ),
       h('p', { class: 'note' }, `${app.settings.speed}${app.settings.reverse ? ', reverse' : ''}${app.settings.failOff ? ', fail off' : ''} · offset ${app.settings.globalOffsetMs} ms · ${megabytes(song.bytes)}`),
     );
+    // The detail pane rebuilds from scratch; if focus lived here (e.g. on a
+    // difficulty radio), land it on the selected chart instead of <body>.
+    if (hadDetailFocus) {
+      detail.querySelector<HTMLButtonElement>('.chart.selected')?.focus({ preventScroll: true });
+    }
   }
 
   function select(id: string): void {
