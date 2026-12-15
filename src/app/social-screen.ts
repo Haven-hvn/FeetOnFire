@@ -103,6 +103,7 @@ export function socialScreen(onClose: () => void, onImported: (added: number) =>
   render();
   return {
     root,
+    title: 'FeetOnFire — Shared Packs',
     close() {
       closed = true;
     },

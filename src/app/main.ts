@@ -114,6 +114,7 @@ const app: App = {
     current?.close?.();
     current = screen;
     host.replaceChildren(screen.root);
+    document.title = screen.title ?? 'FeetOnFire — Dance Game';
     // Land keyboard focus on the screen's main action instead of losing it to <body>.
     screen.root.querySelector<HTMLButtonElement>('button.primary:not(:disabled)')?.focus();
   },
@@ -380,6 +381,8 @@ function libraryScreen(): Screen {
     renderList();
     void renderDetail();
     schedulePreview(selected());
+    const song = selected();
+    document.title = song ? `${song.title} — FeetOnFire` : 'FeetOnFire — Song Library';
   }
 
   async function start(): Promise<void> {
@@ -496,6 +499,7 @@ function libraryScreen(): Screen {
 
   return {
     root,
+    title: 'FeetOnFire — Song Library',
     onKey(e) {
       if (document.activeElement === search && e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Enter') return false;
       const shown = visible();

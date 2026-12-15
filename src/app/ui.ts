@@ -27,6 +27,8 @@ export function megabytes(bytes: number): string {
 /** A screen: what it shows, and what to undo when it goes away. */
 export interface Screen {
   root: HTMLElement;
+  /** Shown in the tab title while this screen is up (standalone parity with the other apps). */
+  title?: string;
   /** Key presses while the screen is up; return true when handled. */
   onKey?(e: KeyboardEvent): boolean;
   close?(): void;

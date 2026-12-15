@@ -247,6 +247,7 @@ export async function playScreen(app: App, song: SongRecord, chart: ChartRecord)
 
   return {
     root,
+    title: `▶ ${song.title} — FeetOnFire`,
     onKey(e) {
       if (e.key !== 'Escape') return false;
       if (!session) app.home();
@@ -392,6 +393,7 @@ export async function resultsScreen(app: App, song: SongRecord, chart: ChartReco
   queueMicrotask(() => again.focus({ preventScroll: true }));
   return {
     root,
+    title: `${finished ? 'Finished' : 'Results'}: ${song.title} — FeetOnFire`,
     onKey(e) {
       if (e.key !== 'Escape') return false;
       app.home();

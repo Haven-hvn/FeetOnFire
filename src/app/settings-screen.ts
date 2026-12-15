@@ -339,6 +339,7 @@ export function settingsScreen(app: App): Screen {
 
   return {
     root,
+    title: 'FeetOnFire — Settings',
     onKey(e) {
       if (e.key !== 'Escape') return false;
       if (capture) return true; // the router's handler takes it
